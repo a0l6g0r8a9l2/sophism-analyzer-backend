@@ -4,8 +4,9 @@ import logging
 from redis.asyncio import Redis
 from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.db.database import engine
 from app.db.models import Analysis
 from app.schemas.analysis import AnalysisCreate, AnalysisResponse
 
@@ -30,9 +31,6 @@ def _to_response(row: Analysis) -> AnalysisResponse:
 
 async def _increment_hit_count(video_id: str, db: AsyncSession) -> None:
     try:
-        engine = db.get_bind()
-        from sqlalchemy.ext.asyncio import async_sessionmaker
-
         factory = async_sessionmaker(engine, expire_on_commit=False)
         async with factory() as session:
             await session.execute(
